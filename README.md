@@ -1,0 +1,1 @@
+In this project, I aim to create a mini frontend framework using a tree structure and virtual DOM. This will help in understanding the concepts behind major frameworks such as React.
