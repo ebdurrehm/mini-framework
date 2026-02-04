@@ -1,46 +1,43 @@
 export function diff(oldNode, newNode) {
-  if (!oldNode) {
-    return { type: "CREATE", newNode };
-  }
+  // 1. Base Cases (Same as yours - perfect)
+  if (!oldNode) return { type: "CREATE", newNode };
+  if (!newNode) return { type: "REMOVE" };
 
-  if (!newNode) {
-    return { type: "REMOVE" };
-  }
-
-  if (typeof oldNode !== typeof newNode) {
+  if (
+    typeof oldNode !== typeof newNode ||
+    oldNode.type !== newNode.type ||
+    (typeof oldNode === "string" && oldNode !== newNode)
+  ) {
     return { type: "REPLACE", newNode };
   }
 
-  if (typeof oldNode === "string" && oldNode !== newNode) {
-    return { type: "REPLACE", newNode };
-  }
+  const propsPatches = {};
+  const childrenPatches = [];
 
-  if (oldNode.type !== newNode.type) {
-    return { type: "REPLACE", newNode };
-  }
-
-  if (oldNode.props) {
-    const propsPatches = {};
+  // Diff Props
+  if (oldNode.props && newNode.props) {
     for (const [key, value] of Object.entries(newNode.props)) {
-      if (oldNode.props[key] !== value) {
-        propsPatches[key] = value;
-      }
+      if (oldNode.props[key] !== value) propsPatches[key] = value;
     }
     for (const key in oldNode.props) {
-      if (!(key in newNode.props)) {
-        propsPatches[key] = null; // Mark for removal
-      }
-    }
-    if (Object.keys(propsPatches).length > 0) {
-      return { type: "PROPS", props: propsPatches };
+      if (!(key in newNode.props)) propsPatches[key] = null;
     }
   }
 
-  const childrenPatches = [];
-  const maxLength = Math.max(oldNode.children.length, newNode.children.length);
+  // Diff Children (Simultaneous DFS)
+  const oldChildren = oldNode.children || [];
+  const newChildren = newNode.children || [];
+  const maxLength = Math.max(oldChildren.length, newChildren.length);
+
   for (let i = 0; i < maxLength; i++) {
-    childrenPatches.push(diff(oldNode.children[i], newNode.children[i]));
+    // RECURSION:
+    childrenPatches.push(diff(oldChildren[i], newChildren[i]));
   }
 
-  return { type: "CHILDREN", children: childrenPatches };
+  // 3. Return a single "UPDATE" patch containing everything
+  return {
+    type: "UPDATE",
+    props: propsPatches,
+    children: childrenPatches,
+  };
 }
