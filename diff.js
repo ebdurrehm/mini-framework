@@ -1,5 +1,5 @@
 export function diff(oldNode, newNode) {
-  // 1. Base Cases (Same as yours - perfect)
+  // 1. Handle CREATE, REMOVE, REPLACE cases
   if (!oldNode) return { type: "CREATE", newNode };
   if (!newNode) return { type: "REMOVE" };
 
